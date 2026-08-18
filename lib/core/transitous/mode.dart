@@ -36,12 +36,13 @@ enum Mode {
 
   static Mode? fromJson(String value) {
     for (final mode in Mode.values) {
-      if (mode._apiName == value) return mode;
+      if (mode.apiName == value) return mode;
     }
     return null;
   }
 
-  String get _apiName => switch (this) {
+  /// The exact string value used on the wire (`Mode` schema, OpenAPI v2.10.2).
+  String get apiName => switch (this) {
         Mode.walk => 'WALK',
         Mode.bike => 'BIKE',
         Mode.rental => 'RENTAL',
