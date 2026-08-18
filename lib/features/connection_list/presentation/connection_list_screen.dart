@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../application/connection_list_providers.dart';
 import 'widgets/connection_row.dart';
@@ -89,7 +90,15 @@ class _ConnectionListScreenState extends ConsumerState<ConnectionListScreen> {
                 final itinerary = results.itineraries[index - 1];
                 return ConnectionRow(
                   itinerary: itinerary,
-                  onTap: () {},
+                  onTap: () {
+                    ref
+                        .read(selectedItineraryProvider.notifier)
+                        .select(itinerary);
+                    context.push(
+                      '/search/results/detail/'
+                      '${Uri.encodeComponent(itinerary.id)}',
+                    );
+                  },
                 );
               },
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/transitous/itinerary.dart';
 import '../../../core/transitous/plan_response.dart';
 import '../../../core/transitous/routing_repository.dart';
 import '../../search/application/search_form_controller.dart';
@@ -11,6 +12,22 @@ import 'plan_results_state.dart';
 final routingRepositoryProvider = Provider<RoutingRepository>((ref) {
   return RoutingRepository(ref.watch(transitousClientProvider));
 });
+
+/// The itinerary the user tapped in the Verbindungsliste, so the
+/// Verbindungsdetail route (which only carries the itinerary id in its
+/// path) can display it without re-fetching or re-encoding the full
+/// itinerary into the URL.
+class SelectedItineraryController extends Notifier<Itinerary?> {
+  @override
+  Itinerary? build() => null;
+
+  void select(Itinerary itinerary) => state = itinerary;
+}
+
+final selectedItineraryProvider =
+    NotifierProvider<SelectedItineraryController, Itinerary?>(
+  SelectedItineraryController.new,
+);
 
 class PlanResultsController extends AsyncNotifier<PlanResultsState> {
   @override
