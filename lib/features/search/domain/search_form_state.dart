@@ -14,6 +14,7 @@ class SearchFormState {
     this.dateTime,
     this.selectedCategories = const {},
     this.transferSpeed = TransferSpeed.normal,
+    this.searchToken = 0,
   });
 
   /// null means "Jetzt" (now).
@@ -26,6 +27,11 @@ class SearchFormState {
   final Set<TrafficCategory> selectedCategories;
   final TransferSpeed transferSpeed;
 
+  /// Bumped by [SearchFormController.submitSearch] each time "Suchen" is
+  /// pressed, so the connection-list feature can tell distinct searches
+  /// apart even if the underlying field values happen to be unchanged.
+  final int searchToken;
+
   bool get isNow => dateTime == null;
 
   SearchFormState copyWith({
@@ -37,6 +43,7 @@ class SearchFormState {
     DateTime? Function()? dateTime,
     Set<TrafficCategory>? selectedCategories,
     TransferSpeed? transferSpeed,
+    int? searchToken,
   }) {
     return SearchFormState(
       from: from != null ? from() : this.from,
@@ -47,6 +54,7 @@ class SearchFormState {
       dateTime: dateTime != null ? dateTime() : this.dateTime,
       selectedCategories: selectedCategories ?? this.selectedCategories,
       transferSpeed: transferSpeed ?? this.transferSpeed,
+      searchToken: searchToken ?? this.searchToken,
     );
   }
 }

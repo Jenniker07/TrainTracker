@@ -38,6 +38,9 @@ class SearchFormController extends Notifier<SearchFormState> {
 
   void setTransferSpeed(TransferSpeed speed) =>
       state = state.copyWith(transferSpeed: speed);
+
+  void submitSearch() =>
+      state = state.copyWith(searchToken: state.searchToken + 1);
 }
 
 final searchFormProvider =

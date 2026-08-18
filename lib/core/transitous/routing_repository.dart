@@ -25,7 +25,7 @@ class RoutingRepository {
         'fromPlace': fromPlace,
         'toPlace': toPlace,
         if (viaPlace != null) 'via': [viaPlace],
-        'time': time.toUtc().toIso8601String(),
+        'time': _toMillisecondIso8601(time),
         'arriveBy': arriveBy,
         if (transitModes != null && transitModes.isNotEmpty)
           'transitModes': transitModes.map((m) => m.apiName).toList(),
@@ -36,4 +36,23 @@ class RoutingRepository {
 
     return PlanResponse.fromJson(response.data!);
   }
+}
+
+/// `DateTime.toIso8601String()` emits microsecond precision (6 fractional
+/// digits) whenever `DateTime.now()` has a nonzero microsecond component.
+/// The MOTIS `time` parameter silently misparses that: instead of
+/// rejecting it, it falls back to an unrelated (and wrong) date. Truncating
+/// to millisecond precision avoids this.
+String _toMillisecondIso8601(DateTime time) {
+  final utc = time.toUtc();
+  final truncated = DateTime.utc(
+    utc.year,
+    utc.month,
+    utc.day,
+    utc.hour,
+    utc.minute,
+    utc.second,
+    utc.millisecond,
+  );
+  return truncated.toIso8601String();
 }

@@ -15,29 +15,28 @@ class ConnectionListScreen extends ConsumerStatefulWidget {
 class _ConnectionListScreenState extends ConsumerState<ConnectionListScreen> {
   final _scrollController = ScrollController();
 
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
-  }
+  // Flutter can dispatch a zero-delta ScrollUpdateNotification purely from
+  // initial layout (no user input at all), which previously triggered an
+  // unwanted extra page load in each direction on every search. Requiring
+  // a real drag to have started first rules that out.
+  bool _userHasDragged = false;
 
-  @override
-  void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
-    super.dispose();
-  }
+  bool _onScrollNotification(ScrollNotification notification) {
+    if (notification is ScrollStartNotification &&
+        notification.dragDetails != null) {
+      _userHasDragged = true;
+    }
+    if (!_userHasDragged) return false;
+    if (notification is! ScrollUpdateNotification) return false;
+    final metrics = notification.metrics;
+    if (!metrics.hasContentDimensions) return false;
 
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
-    final position = _scrollController.position;
     final controller = ref.read(planResultsProvider.notifier);
-
-    if (position.pixels >= position.maxScrollExtent - 200) {
+    if (metrics.pixels >= metrics.maxScrollExtent - 200) {
       controller.loadNext();
     }
-    if (position.pixels <= 200) {
-      final oldExtent = position.maxScrollExtent;
+    if (metrics.pixels <= 200) {
+      final oldExtent = metrics.maxScrollExtent;
       controller.loadPrevious().then((_) {
         if (!_scrollController.hasClients) return;
         final newExtent = _scrollController.position.maxScrollExtent;
@@ -47,6 +46,13 @@ class _ConnectionListScreenState extends ConsumerState<ConnectionListScreen> {
         }
       });
     }
+    return false;
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -67,23 +73,26 @@ class _ConnectionListScreenState extends ConsumerState<ConnectionListScreen> {
           if (results.itineraries.isEmpty) {
             return const Center(child: Text('Keine Verbindungen gefunden.'));
           }
-          return ListView.separated(
-            controller: _scrollController,
-            itemCount: results.itineraries.length + 2,
-            separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return _EdgeIndicator(loading: results.loadingPrevious);
-              }
-              if (index == results.itineraries.length + 1) {
-                return _EdgeIndicator(loading: results.loadingNext);
-              }
-              final itinerary = results.itineraries[index - 1];
-              return ConnectionRow(
-                itinerary: itinerary,
-                onTap: () {},
-              );
-            },
+          return NotificationListener<ScrollNotification>(
+            onNotification: _onScrollNotification,
+            child: ListView.separated(
+              controller: _scrollController,
+              itemCount: results.itineraries.length + 2,
+              separatorBuilder: (context, index) => const Divider(height: 1),
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return _EdgeIndicator(loading: results.loadingPrevious);
+                }
+                if (index == results.itineraries.length + 1) {
+                  return _EdgeIndicator(loading: results.loadingNext);
+                }
+                final itinerary = results.itineraries[index - 1];
+                return ConnectionRow(
+                  itinerary: itinerary,
+                  onTap: () {},
+                );
+              },
+            ),
           );
         },
       ),

@@ -15,6 +15,12 @@ final routingRepositoryProvider = Provider<RoutingRepository>((ref) {
 class PlanResultsController extends AsyncNotifier<PlanResultsState> {
   @override
   Future<PlanResultsState> build() async {
+    // Watching only the token (not the whole form state) means this
+    // doesn't refetch on every keystroke while the user is still editing
+    // the search form, but does refetch whenever "Suchen" is pressed
+    // again — even if the results screen was never unmounted in between
+    // (e.g. the search tab keeps its navigator stack alive).
+    ref.watch(searchFormProvider.select((s) => s.searchToken));
     final formState = ref.read(searchFormProvider);
     final response = await _fetch(formState);
     return PlanResultsState(
@@ -94,6 +100,6 @@ class PlanResultsController extends AsyncNotifier<PlanResultsState> {
 }
 
 final planResultsProvider =
-    AsyncNotifierProvider<PlanResultsController, PlanResultsState>(
+    AsyncNotifierProvider.autoDispose<PlanResultsController, PlanResultsState>(
   PlanResultsController.new,
 );

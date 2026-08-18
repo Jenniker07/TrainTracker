@@ -90,7 +90,10 @@ class SearchScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             FilledButton(
               onPressed: formState.from != null && formState.to != null
-                  ? () => context.push('/search/results')
+                  ? () {
+                      formController.submitSearch();
+                      context.push('/search/results');
+                    }
                   : null,
               child: const Text('Suchen'),
             ),
