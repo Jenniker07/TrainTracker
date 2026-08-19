@@ -83,8 +83,8 @@ konsistent verwendet.
 | Kategorie | Umfasst | Light | Dark |
 |---|---|---|---|
 | Fernverkehr | ICE, TGV, RJ, RJX, IC, IR, NJ, EC | `#111111` | `#FFFFFF` |
-| Regionalverkehr | RE, RB, IRE, R, S | `#D8232A` | `#FF5A5F` |
-| Nahverkehr/Stadt | U, Stadtbahn, Tram | `#0071B8` | `#4DA6FF` |
+| Regionalverkehr | RE, RB, IRE, R | `#D8232A` | `#FF5A5F` |
+| Nahverkehr/Stadt | S, U, Stadtbahn, Tram | `#0071B8` | `#4DA6FF` |
 | Bus | alle Buslinien | `#C98A00` | `#FFD54A` |
 
 Regeln:

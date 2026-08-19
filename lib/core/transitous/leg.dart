@@ -19,6 +19,7 @@ class Leg {
     this.displayName,
     this.agencyName,
     this.cancelled,
+    this.intermediateStops = const [],
   });
 
   factory Leg.fromJson(Map<String, dynamic> json) {
@@ -38,6 +39,10 @@ class Leg {
       displayName: json['displayName'] as String?,
       agencyName: json['agencyName'] as String?,
       cancelled: json['cancelled'] as bool?,
+      intermediateStops: (json['intermediateStops'] as List<dynamic>?)
+              ?.map((e) => Place.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
   }
 
@@ -56,6 +61,7 @@ class Leg {
   final String? displayName;
   final String? agencyName;
   final bool? cancelled;
+  final List<Place> intermediateStops;
 
   bool get isTransit => mode != Mode.walk &&
       mode != Mode.bike &&

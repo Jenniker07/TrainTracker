@@ -12,6 +12,7 @@ class TrainTrackerApp extends StatelessWidget {
       title: 'TrainTracker',
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
+      themeMode: ThemeMode.dark,
       routerConfig: router,
     );
   }

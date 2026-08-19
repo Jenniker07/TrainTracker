@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/app_colors.dart';
 import '../../domain/search_form_state.dart';
 
 class TimeSelector extends StatelessWidget {
@@ -38,39 +39,139 @@ class TimeSelector extends StatelessWidget {
     );
   }
 
+  bool _isToday(DateTime dt) {
+    final now = DateTime.now();
+    return dt.year == now.year && dt.month == now.month && dt.day == now.day;
+  }
+
   String _formatDateTime(DateTime dt) {
     String two(int n) => n.toString().padLeft(2, '0');
-    return '${two(dt.day)}.${two(dt.month)}. ${two(dt.hour)}:${two(dt.minute)}';
+    final day = _isToday(dt) ? 'Heute' : '${two(dt.day)}.${two(dt.month)}.';
+    return '$day, ${two(dt.hour)}:${two(dt.minute)}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Row(
       children: [
-        SegmentedButton<TimeMode>(
-          segments: const [
-            ButtonSegment(value: TimeMode.departure, label: Text('Ab')),
-            ButtonSegment(value: TimeMode.arrival, label: Text('An')),
-          ],
-          selected: {timeMode},
-          onSelectionChanged: (selection) =>
-              onTimeModeChanged(selection.first),
+        Container(
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: colors.chip,
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Row(
+            children: [
+              for (final entry in {
+                TimeMode.departure: 'Ab',
+                TimeMode.arrival: 'An',
+              }.entries)
+                _Segment(
+                  label: entry.value,
+                  selected: timeMode == entry.key,
+                  colors: colors,
+                  onTap: () => onTimeModeChanged(entry.key),
+                ),
+            ],
+          ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Expanded(
-          child: OutlinedButton(
-            onPressed: () => _pickDateTime(context),
-            child: Text(
-              dateTime == null ? 'Jetzt' : _formatDateTime(dateTime!),
+          child: InkWell(
+            onTap: () => _pickDateTime(context),
+            borderRadius: BorderRadius.circular(11),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border.all(color: colors.line2),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    dateTime == null
+                        ? 'Heute, ${_nowLabel()}'
+                        : _formatDateTime(dateTime!),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: colors.text,
+                    ),
+                  ),
+                  if (dateTime == null)
+                    const Text(
+                      'Jetzt',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF0071B8),
+                      ),
+                    )
+                  else
+                    GestureDetector(
+                      onTap: onNow,
+                      child: const Text(
+                        'Jetzt',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF0071B8),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
-        if (dateTime != null)
-          TextButton(
-            onPressed: onNow,
-            child: const Text('Jetzt'),
-          ),
       ],
+    );
+  }
+
+  String _nowLabel() {
+    final now = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(now.hour)}:${two(now.minute)}';
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment({
+    required this.label,
+    required this.selected,
+    required this.colors,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final AppColors colors;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? colors.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+            color: selected ? colors.text : colors.text2,
+          ),
+        ),
+      ),
     );
   }
 }

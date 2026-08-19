@@ -3,24 +3,31 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/app_colors.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/transitous/geocode_match.dart';
 import '../../../../core/transitous/location_type.dart';
 import '../../application/search_providers.dart';
 
-/// A stop input field with favorites-first, debounced autocomplete
-/// (spec 4.1: Von/Bis/Via fields, favorites marked with `*` on top).
+/// A stop input row with favorites-first, debounced autocomplete (spec
+/// 4.1: Von/Bis/Via fields, favorites marked with `*` on top). Renders
+/// borderless so several of these can be stacked inside one card
+/// ([StopSearchCard]).
 class StopSearchField extends ConsumerStatefulWidget {
   const StopSearchField({
     super.key,
-    required this.label,
+    required this.hint,
+    required this.leading,
     required this.value,
     required this.onChanged,
+    this.showTopBorder = false,
   });
 
-  final String label;
+  final String hint;
+  final Widget leading;
   final GeocodeMatch? value;
   final ValueChanged<GeocodeMatch?> onChanged;
+  final bool showTopBorder;
 
   @override
   ConsumerState<StopSearchField> createState() => _StopSearchFieldState();
@@ -118,9 +125,12 @@ class _StopSearchFieldState extends ConsumerState<StopSearchField> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final favoritesAsync = ref.watch(favoriteStopsProvider);
     final favorites = favoritesAsync.value ?? [];
     final favoriteIds = favorites.map((f) => f.stopId).toSet();
+    final isCurrentFavorite =
+        widget.value != null && favoriteIds.contains(widget.value!.id);
 
     final query = _controller.text.trim();
     final matchingFavorites = query.isEmpty
@@ -144,24 +154,57 @@ class _StopSearchFieldState extends ConsumerState<StopSearchField> {
             ),
           );
         },
-        child: TextField(
-          controller: _controller,
-          focusNode: _focusNode,
-          decoration: InputDecoration(
-            labelText: widget.label,
-            border: const OutlineInputBorder(),
-            suffixIcon: _loading
-                ? const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
-                : null,
+        child: Container(
+          decoration: widget.showTopBorder
+              ? BoxDecoration(
+                  border: Border(top: BorderSide(color: colors.line2)),
+                )
+              : null,
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          child: Row(
+            children: [
+              widget.leading,
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w500,
+                    color: colors.text,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: widget.hint,
+                    hintStyle: TextStyle(color: colors.text3),
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  onChanged: _onTextChanged,
+                ),
+              ),
+              if (_loading)
+                SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: colors.text3,
+                  ),
+                )
+              else if (widget.value != null)
+                GestureDetector(
+                  onTap: () =>
+                      _toggleFavorite(widget.value!, isCurrentFavorite),
+                  child: Icon(
+                    isCurrentFavorite ? Icons.star : Icons.star_border,
+                    size: 18,
+                    color: const Color(0xFFC98A00),
+                  ),
+                ),
+            ],
           ),
-          onChanged: _onTextChanged,
         ),
       ),
     );
@@ -178,7 +221,7 @@ class _StopSearchFieldState extends ConsumerState<StopSearchField> {
     }
     return Material(
       elevation: 4,
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 300),
         child: ListView(
@@ -188,7 +231,7 @@ class _StopSearchFieldState extends ConsumerState<StopSearchField> {
             for (final favorite in matchingFavorites)
               ListTile(
                 leading: IconButton(
-                  icon: const Icon(Icons.star),
+                  icon: const Icon(Icons.star, color: Color(0xFFC98A00)),
                   tooltip: 'Favorit entfernen',
                   onPressed: () => _toggleFavorite(
                     GeocodeMatch(

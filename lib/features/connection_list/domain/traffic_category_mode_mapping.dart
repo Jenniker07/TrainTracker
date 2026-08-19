@@ -13,12 +13,12 @@ const Map<TrafficCategory, List<Mode>> trafficCategoryModes = {
   TrafficCategory.regional: [
     Mode.regionalRail,
     Mode.regionalFastRail,
-    Mode.suburban,
   ],
   TrafficCategory.local: [
     Mode.subway,
     Mode.tram,
     Mode.metro,
+    Mode.suburban,
   ],
   TrafficCategory.bus: [
     Mode.bus,
