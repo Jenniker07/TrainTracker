@@ -1,13 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/traffic_category.dart';
+import '../../../core/settings/settings_providers.dart';
 import '../../../core/transfer_speed.dart';
 import '../../../core/transitous/geocode_match.dart';
 import '../domain/search_form_state.dart';
 
 class SearchFormController extends Notifier<SearchFormState> {
   @override
-  SearchFormState build() => const SearchFormState();
+  SearchFormState build() =>
+      SearchFormState(transferSpeed: ref.watch(defaultTransferSpeedProvider));
 
   void setFrom(GeocodeMatch? stop) =>
       state = state.copyWith(from: () => stop);

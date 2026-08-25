@@ -1,0 +1,7 @@
+{
+  "@@locale": "de",
+  "appTitle": "TrainTracker",
+  "@appTitle": {
+    "description": "The application title, shown in the OS task switcher."
+  }
+}

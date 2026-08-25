@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/app_colors.dart';
+import '../../../core/journey/journey_providers.dart';
+import '../../../core/transitous/itinerary.dart';
+import '../../active_journey/application/active_journey_providers.dart';
 import '../../connection_list/application/connection_list_providers.dart';
 import '../../connection_list/domain/connection_quality.dart';
 import '../../connection_list/presentation/widgets/leg_detail_card.dart';
@@ -11,6 +14,61 @@ import '../../connection_list/presentation/widgets/transfer_connector.dart';
 
 class ConnectionDetailScreen extends ConsumerWidget {
   const ConnectionDetailScreen({super.key});
+
+  Future<void> _startActiveJourney(
+    BuildContext context,
+    WidgetRef ref,
+    Itinerary itinerary,
+  ) async {
+    if (itinerary.endTime.isBefore(DateTime.now())) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Verbindung liegt in der Vergangenheit'),
+          content: const Text(
+            'Diese Verbindung ist bereits angekommen. Aktive Fahrten sind '
+            'nur für laufende oder bevorstehende Verbindungen gedacht — '
+            'nutze stattdessen "Fahrt nachtragen", um sie im Nachhinein zu erfassen.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Verstanden'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    final hasActive = ref.read(activeJourneyProvider).value != null;
+    if (hasActive) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Aktive Fahrt ersetzen?'),
+          content: const Text(
+            'Es kann nur eine aktive Fahrt geben. Die bisherige wird '
+            'verworfen und durch diese ersetzt.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Abbrechen'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Ersetzen'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    if (!context.mounted) return;
+    await ref.read(journeyRepositoryProvider).startJourney(itinerary);
+    if (!context.mounted) return;
+    context.go('/active-journey');
+  }
 
   String _formatDuration(int seconds) {
     final duration = Duration(seconds: seconds);
@@ -49,13 +107,28 @@ class ConnectionDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: null,
-        titleSpacing: 4,
-        title: TextButton(
-          onPressed: () => context.pop(),
-          style: TextButton.styleFrom(foregroundColor: colors.text2),
-          child: const Text('‹ Verbindungen'),
+        leadingWidth: 156,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => context.pop(),
+              icon: const Icon(Icons.chevron_left, size: 20),
+              label: const Text('Verbindungen'),
+              style: TextButton.styleFrom(
+                foregroundColor: colors.text,
+                backgroundColor: colors.surface,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(9),
+                  side: BorderSide(color: colors.line),
+                ),
+              ),
+            ),
+          ),
         ),
+        title: const SizedBox.shrink(),
       ),
       body: ListView(
         padding: EdgeInsets.zero,
@@ -146,17 +219,18 @@ class ConnectionDetailScreen extends ConsumerWidget {
               ),
             ),
           const SizedBox(height: 4),
-          for (var i = 0; i < itinerary.legs.length; i++) ...[
-            if (i > 0 && !itinerary.legs[i].isTransit)
+          for (var t = 0; t < transitLegs.length; t++) ...[
+            if (t > 0)
               TransferConnector(
-                durationSeconds: itinerary.legs[i].duration,
-                fromTrack: itinerary.legs[i - 1].to.track,
-                toTrack: i + 1 < itinerary.legs.length
-                    ? itinerary.legs[i + 1].from.track
-                    : null,
-              )
-            else if (itinerary.legs[i].isTransit)
-              LegDetailCard(leg: itinerary.legs[i]),
+                durationSeconds: transitLegs[t]
+                    .startTime
+                    .difference(transitLegs[t - 1].endTime)
+                    .inSeconds
+                    .clamp(0, 1 << 30),
+                fromTrack: transitLegs[t - 1].to.track,
+                toTrack: transitLegs[t].from.track,
+              ),
+            LegDetailCard(leg: transitLegs[t]),
           ],
           const SizedBox(height: 14),
           Padding(
@@ -178,10 +252,7 @@ class ConnectionDetailScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    onPressed: () => context.push(
-                      '/search/results/detail/'
-                      '${Uri.encodeComponent(itinerary.id)}/active-journey',
-                    ),
+                    onPressed: () => _startActiveJourney(context, ref, itinerary),
                     child: const Text('Als aktive Fahrt starten'),
                   ),
                 ),

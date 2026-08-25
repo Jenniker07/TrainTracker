@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/active_journey/application/active_journey_auto_completer.dart';
+import '../features/active_journey/application/active_journey_providers.dart';
 import 'app_colors.dart';
 
-/// Bottom navigation shell for the four top-level pages
-/// (Suche, Karte, Statistik, Einstellungen). Sub-pages like
-/// Verbindungsliste, Verbindungsdetail, and Aktive Fahrt are
-/// pushed on top and are not part of this shell.
-class AppShell extends StatelessWidget {
+/// Bottom navigation shell for the five top-level pages (Suche, Aktive
+/// Fahrt, Karte, Statistik, Einstellungen). Sub-pages like
+/// Verbindungsliste and Verbindungsdetail are pushed on top and are not
+/// part of this shell.
+class AppShell extends ConsumerWidget {
   const AppShell({
     super.key,
     required this.navigationShell,
@@ -16,8 +19,13 @@ class AppShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
+    ref.watch(activeJourneyAutoCompleterProvider);
+    final hasActiveJourney = ref.watch(
+      activeJourneyProvider.select((async) => async.value != null),
+    );
+
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBarTheme(
@@ -52,14 +60,26 @@ class AppShell extends StatelessWidget {
               index,
               initialLocation: index == navigationShell.currentIndex,
             ),
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.search), label: 'Suche'),
-              NavigationDestination(icon: Icon(Icons.map), label: 'Karte'),
+            destinations: [
+              const NavigationDestination(
+                icon: Icon(Icons.search),
+                label: 'Suche',
+              ),
               NavigationDestination(
+                icon: Badge(
+                  isLabelVisible: hasActiveJourney,
+                  smallSize: 8,
+                  backgroundColor: const Color(0xFFD8232A),
+                  child: const Icon(Icons.train),
+                ),
+                label: 'Aktive Fahrt',
+              ),
+              const NavigationDestination(icon: Icon(Icons.map), label: 'Karte'),
+              const NavigationDestination(
                 icon: Icon(Icons.bar_chart),
                 label: 'Statistik',
               ),
-              NavigationDestination(
+              const NavigationDestination(
                 icon: Icon(Icons.settings),
                 label: 'Einstellungen',
               ),

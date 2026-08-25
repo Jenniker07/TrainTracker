@@ -1,9 +1,11 @@
 import '../../../app/traffic_category.dart';
 import '../../../core/transitous/mode.dart';
 
-/// Maps the four traffic categories (spec section 3) to the MOTIS transit
-/// modes they cover, and back. Ship and cable car are intentionally left
-/// unmapped (spec section 9: open point).
+/// Maps the five traffic categories (spec section 3) to the MOTIS transit
+/// modes they cover, and back. `arealLift` is mapped alongside `aerialLift`
+/// defensively, since the MOTIS `Mode` schema exposes both spellings
+/// (`mode.dart`) and it's unconfirmed which one (if not both) actually
+/// appears on the wire.
 const Map<TrafficCategory, List<Mode>> trafficCategoryModes = {
   TrafficCategory.longDistance: [
     Mode.highspeedRail,
@@ -23,6 +25,13 @@ const Map<TrafficCategory, List<Mode>> trafficCategoryModes = {
   TrafficCategory.bus: [
     Mode.bus,
     Mode.coach,
+  ],
+  TrafficCategory.shipAndCableCar: [
+    Mode.ferry,
+    Mode.cableCar,
+    Mode.aerialLift,
+    Mode.arealLift,
+    Mode.funicular,
   ],
 };
 

@@ -20,9 +20,11 @@ class Leg {
     this.agencyName,
     this.cancelled,
     this.intermediateStops = const [],
+    this.legGeometryPoints,
   });
 
   factory Leg.fromJson(Map<String, dynamic> json) {
+    final legGeometry = json['legGeometry'] as Map<String, dynamic>?;
     return Leg(
       mode: Mode.fromJson(json['mode'] as String) ?? Mode.other,
       from: Place.fromJson(json['from'] as Map<String, dynamic>),
@@ -43,6 +45,7 @@ class Leg {
               ?.map((e) => Place.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      legGeometryPoints: legGeometry?['points'] as String?,
     );
   }
 
@@ -62,6 +65,15 @@ class Leg {
   final String? agencyName;
   final bool? cancelled;
   final List<Place> intermediateStops;
+
+  /// The encoded polyline from MOTIS's `legGeometry.points`, precision 6
+  /// (OpenTripPlanner convention — Google's own polyline algorithm uses
+  /// precision 5; see `polyline_codec.dart`). This is MOTIS's own
+  /// routing geometry, which already follows the rail/road network, not
+  /// a straight line between [from] and [to] — spec 4.5's "vorhandene
+  /// GTFS-Shapes verwenden" is satisfied directly by this field, no
+  /// separate OSM-snapping step needed when it's present.
+  final String? legGeometryPoints;
 
   bool get isTransit => mode != Mode.walk &&
       mode != Mode.bike &&

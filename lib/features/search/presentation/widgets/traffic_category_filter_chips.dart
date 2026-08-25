@@ -18,6 +18,7 @@ class TrafficCategoryFilterChips extends StatelessWidget {
         TrafficCategory.regional => 'Regionalverkehr',
         TrafficCategory.local => 'Nahverkehr',
         TrafficCategory.bus => 'Bus',
+        TrafficCategory.shipAndCableCar => 'Schiff/Seilbahn',
       };
 
   @override

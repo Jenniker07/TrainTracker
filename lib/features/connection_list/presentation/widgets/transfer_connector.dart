@@ -25,26 +25,28 @@ class TransferConnector extends StatelessWidget {
         : '';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 4,
-            child: CustomPaint(
-              painter: _DashedLinePainter(color: colors.text3),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(
-                'Umsteigen · $minutes min$trackInfo',
-                style: TextStyle(fontSize: 12.5, color: colors.text2),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 4,
+              child: CustomPaint(
+                painter: _DashedLinePainter(color: colors.text3),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(
+                  'Umsteigen · $minutes min$trackInfo',
+                  style: TextStyle(fontSize: 12.5, color: colors.text2),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

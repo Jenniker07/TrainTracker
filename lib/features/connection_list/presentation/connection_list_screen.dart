@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/app_colors.dart';
 import '../../../core/transfer_speed.dart';
 import '../../search/application/search_form_controller.dart';
+import '../../search/domain/search_form_state.dart';
 import '../application/connection_list_providers.dart';
 import 'widgets/connection_row.dart';
 
@@ -58,14 +59,20 @@ class _ConnectionListScreenState extends ConsumerState<ConnectionListScreen> {
     super.dispose();
   }
 
-  String _formatQueryTime(DateTime? dateTime) {
-    if (dateTime == null) {
-      final now = DateTime.now();
-      return 'Heute, ab ${now.hour.toString().padLeft(2, '0')}:'
-          '${now.minute.toString().padLeft(2, '0')}';
-    }
-    return 'Heute, ab ${dateTime.hour.toString().padLeft(2, '0')}:'
+  String _formatQueryTime(SearchFormState formState) {
+    final dateTime = formState.dateTime ?? DateTime.now();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final date = DateTime(dateTime.year, dateTime.month, dateTime.day);
+    final prefix = formState.timeMode == TimeMode.arrival ? 'an' : 'ab';
+    final time = '${dateTime.hour.toString().padLeft(2, '0')}:'
         '${dateTime.minute.toString().padLeft(2, '0')}';
+
+    if (date == today) return 'Heute, $prefix $time';
+    if (date == today.add(const Duration(days: 1))) return 'Morgen, $prefix $time';
+    return '${_weekdayNames[date.weekday - 1]}, '
+        '${date.day.toString().padLeft(2, '0')}.'
+        '${date.month.toString().padLeft(2, '0')}., $prefix $time';
   }
 
   String _tempoLabel(TransferSpeed transferSpeed) => switch (transferSpeed) {
@@ -131,7 +138,7 @@ class _ConnectionListScreenState extends ConsumerState<ConnectionListScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      _formatQueryTime(formState.dateTime),
+                      _formatQueryTime(formState),
                       style: TextStyle(fontSize: 12.5, color: colors.text2),
                     ),
                     Text(
@@ -159,37 +166,92 @@ class _ConnectionListScreenState extends ConsumerState<ConnectionListScreen> {
                     child: Text('Keine Verbindungen gefunden.'),
                   );
                 }
+                final items = <Widget>[
+                  _EdgeIndicator(
+                    loading: results.loadingPrevious,
+                    label: '↑ Frühere Verbindungen',
+                    colors: colors,
+                  ),
+                ];
+                DateTime? lastDate;
+                for (final itinerary in results.itineraries) {
+                  final local = itinerary.startTime.toLocal();
+                  final date = DateTime(local.year, local.month, local.day);
+                  if (lastDate == null || date != lastDate) {
+                    items.add(_DateHeader(date: date, colors: colors));
+                  }
+                  items.add(ConnectionRow(itinerary: itinerary));
+                  lastDate = date;
+                }
+                items.add(
+                  _EdgeIndicator(
+                    loading: results.loadingNext,
+                    label: '↓ Spätere Verbindungen',
+                    colors: colors,
+                  ),
+                );
                 return NotificationListener<ScrollNotification>(
                   onNotification: _onScrollNotification,
                   child: ListView.separated(
                     controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                    itemCount: results.itineraries.length + 2,
+                    itemCount: items.length,
                     separatorBuilder: (context, index) =>
                         const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return _EdgeIndicator(
-                          loading: results.loadingPrevious,
-                          label: '↑ Frühere Verbindungen',
-                          colors: colors,
-                        );
-                      }
-                      if (index == results.itineraries.length + 1) {
-                        return _EdgeIndicator(
-                          loading: results.loadingNext,
-                          label: '↓ Spätere Verbindungen',
-                          colors: colors,
-                        );
-                      }
-                      final itinerary = results.itineraries[index - 1];
-                      return ConnectionRow(itinerary: itinerary);
-                    },
+                    itemBuilder: (context, index) => items[index],
                   ),
                 );
               },
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+const _weekdayNames = [
+  'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag',
+];
+
+/// Marks a day change while scrolling through earlier/later results
+/// (spec 4.2 infinite scroll can cross midnight either direction).
+class _DateHeader extends StatelessWidget {
+  const _DateHeader({required this.date, required this.colors});
+
+  final DateTime date;
+  final AppColors colors;
+
+  String _label() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    if (date == today) return 'Heute';
+    if (date == today.add(const Duration(days: 1))) return 'Morgen';
+    if (date == today.subtract(const Duration(days: 1))) return 'Gestern';
+    return '${_weekdayNames[date.weekday - 1]}, '
+        '${date.day.toString().padLeft(2, '0')}.'
+        '${date.month.toString().padLeft(2, '0')}.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(child: Divider(color: colors.line2, height: 1)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(
+              _label(),
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: colors.text2,
+              ),
+            ),
+          ),
+          Expanded(child: Divider(color: colors.line2, height: 1)),
         ],
       ),
     );

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/app_colors.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/database/database_providers.dart';
 import '../../../../core/transitous/geocode_match.dart';
 import '../../../../core/transitous/location_type.dart';
 import '../../application/search_providers.dart';

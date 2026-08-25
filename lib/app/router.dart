@@ -31,17 +31,18 @@ final GoRouter router = GoRouter(
                       path: 'detail/:connectionId',
                       builder: (context, state) =>
                           const ConnectionDetailScreen(),
-                      routes: [
-                        GoRoute(
-                          path: 'active-journey',
-                          builder: (context, state) =>
-                              const ActiveJourneyScreen(),
-                        ),
-                      ],
                     ),
                   ],
                 ),
               ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/active-journey',
+              builder: (context, state) => const ActiveJourneyScreen(),
             ),
           ],
         ),

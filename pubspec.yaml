@@ -41,6 +41,14 @@ dependencies:
   path_provider: ^2.1.6
   path: ^1.9.1
   drift_flutter: ^0.3.1
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  shared_preferences: ^2.3.2
+  uuid: ^4.5.1
+  maplibre_gl: 0.26.2
+  csv: ^8.0.0
+  file_picker: ^12.1.0
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +68,9 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+
+  # Generates AppLocalizations from lib/l10n/*.arb per l10n.yaml.
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

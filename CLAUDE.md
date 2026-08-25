@@ -86,6 +86,7 @@ konsistent verwendet.
 | Regionalverkehr | RE, RB, IRE, R | `#D8232A` | `#FF5A5F` |
 | Nahverkehr/Stadt | S, U, Stadtbahn, Tram | `#0071B8` | `#4DA6FF` |
 | Bus | alle Buslinien | `#C98A00` | `#FFD54A` |
+| Schiff/Seilbahn | Fähre, Seilbahn, Standseilbahn | `#0E7A78` | `#3ECFC9` |
 
 Regeln:
 
@@ -94,7 +95,7 @@ Regeln:
 - Farbe ist nie der einzige Informationsträger. Immer zusätzlich Piktogramm und
   Kürzel (z.B. "IC 723").
 - Fusswege: grau gestrichelt, keine eigene Kategorie.
-- **Offen:** Behandlung von Schiff und Seilbahn (siehe Abschnitt 9).
+- Schiff und Seilbahn bilden eine eigene, fünfte Kategorie (siehe Tabelle oben).
 
 ---
 
@@ -299,7 +300,7 @@ Verfügung, wird aber gegen Ende einbezogen.
 Diese Punkte sind **nicht entschieden**. Sie werden vor der Umsetzung der
 betroffenen Bereiche geklärt. Der Assistent entscheidet sie nicht selbst.
 
-- [ ] Farbliche Behandlung von Schiff und Seilbahn
+- [x] Farbliche Behandlung von Schiff und Seilbahn — eigene 5. Kategorie, siehe Abschnitt 3
 - [ ] Umfang und Spaltenaufbau des CSV-Exports
 - [ ] Kartenstil: MOTIS-Vektortiles oder eigener MapLibre-Style
 - [ ] Lizenz / Veröffentlichung des Quellcodes
